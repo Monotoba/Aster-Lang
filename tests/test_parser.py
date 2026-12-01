@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import pytest
+
 from aster_lang import ast
-from aster_lang.parser import parse_module
+from aster_lang.parser import ParseError, parse_module
 
 # Literals and basic expressions
 
@@ -875,3 +877,18 @@ def test_parse_trait_sig_with_effect() -> None:
     trait = module.declarations[0]
     assert isinstance(trait, ast.TraitDecl)
     assert trait.members[0].effects == ["io"]
+
+
+# Invalid input from the lexer
+
+
+def test_parse_rejects_unknown_character() -> None:
+    """A stray character must not be dropped, splitting `x $ 2` into two statements."""
+    with pytest.raises(ParseError, match=r"Unexpected character '\$' at line 2, column 11"):
+        parse_module("fn main():\n    y := x $ 2\n")
+
+
+def test_parse_rejects_unterminated_string() -> None:
+    """An unclosed string must not swallow the rest of the file."""
+    with pytest.raises(ParseError, match="Unterminated string literal at line 2, column 9"):
+        parse_module('fn main():\n    s := "abc\n    print(s)\n')

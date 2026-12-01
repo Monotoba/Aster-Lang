@@ -160,6 +160,41 @@ a non-identifier token.
 
 ---
 
+### PAR-009 — Unexpected character
+
+**Message:** `Unexpected character '<char>'`
+
+**Cause:** The source contains a character that is not part of any Aster token,
+such as `;`, `$`, `?`, a single quote, or a typographic quote pasted from a document.
+
+**Example:**
+```aster
+fn main():
+    x := 10;   # statements end at the newline; ';' is not a token
+```
+
+**Fix:** Remove the character, or replace it with the intended operator or a
+plain `"` quote.
+
+---
+
+### PAR-010 — Unterminated string literal
+
+**Message:** `Unterminated string literal`
+
+**Cause:** A `"`, `f"`, or `d"` string literal reaches the end of the file
+without a closing `"`. The location points at the opening quote.
+
+**Example:**
+```aster
+fn main():
+    print("hello)
+```
+
+**Fix:** Add the missing closing quote.
+
+---
+
 ## Semantic Errors (SEM)
 
 Semantic errors are detected after parsing. They indicate type mismatches, scope
@@ -987,6 +1022,8 @@ Try `aster run` (interpreter) if the backend rejects the program.
 | PAR-006 | `pub impl` is not valid |
 | PAR-007 | Trait method has a body |
 | PAR-008 | Bad lambda parameter |
+| PAR-009 | Unexpected character |
+| PAR-010 | Unterminated string literal |
 | SEM-001 | Undefined variable |
 | SEM-002 | Undefined function |
 | SEM-003 | Duplicate function name |

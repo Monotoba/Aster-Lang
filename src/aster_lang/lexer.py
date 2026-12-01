@@ -85,6 +85,7 @@ class TokenKind(Enum):
     # Special
     EOF = auto()
     COMMENT = auto()
+    ERROR = auto()  # Invalid input; the token text holds the error message
 
 
 # Keyword map for quick lookup
@@ -204,8 +205,11 @@ class Lexer:
                 text.append(self.advance())
             self.comments.append((start_line, start_col, "".join(text)))
 
-    def read_string(self, raw: bool = False) -> str:
-        """Read a string literal with escape sequences (unless raw=True)."""
+    def read_string(self, raw: bool = False) -> str | None:
+        """Read a string literal with escape sequences (unless raw=True).
+
+        Returns None if the input ends before the closing quote.
+        """
         result = []
         self.advance()  # Skip opening quote
         while self.peek() and self.peek() != '"':
@@ -226,8 +230,9 @@ class Lexer:
                     result.append(next_ch)
             else:
                 result.append(self.advance())
-        if self.peek() == '"':
-            self.advance()  # Skip closing quote
+        if self.peek() != '"':
+            return None
+        self.advance()  # Skip closing quote
         return "".join(result)
 
     def read_number(self) -> str:
@@ -341,15 +346,15 @@ class Lexer:
         # String literal (standard, f-string, or d-string)
         if ch == '"':
             text = self.read_string()
-            return Token(TokenKind.STRING, text, start, self.current_location())
+            return self.string_token(TokenKind.STRING, text, start)
         if ch == "f" and self.peek(1) == '"':
             self.advance()  # skip 'f'
             text = self.read_string(raw=True)  # read as raw to preserve { }
-            return Token(TokenKind.FSTRING, text, start, self.current_location())
+            return self.string_token(TokenKind.FSTRING, text, start)
         if ch == "d" and self.peek(1) == '"':
             self.advance()  # skip 'd'
             text = self.read_string(raw=True)  # read as raw
-            return Token(TokenKind.DSTRING, text, start, self.current_location())
+            return self.string_token(TokenKind.DSTRING, text, start)
 
         # Number
         if ch.isdigit():
@@ -439,9 +444,30 @@ class Lexer:
             self.advance()
             return Token(kind, ch, start, self.current_location())
 
-        # Unknown character - skip it
+        # A UTF-8 byte order mark at the start of the file is not source text
+        if ch == "\ufeff" and self.pos == 0:
+            self.advance()
+            return self.next_token()
+
+        # Unknown character: report it instead of silently dropping it
         self.advance()
-        return self.next_token()
+        return Token(
+            TokenKind.ERROR,
+            f"Unexpected character {ch!r}",
+            start,
+            self.current_location(),
+        )
+
+    def string_token(self, kind: TokenKind, text: str | None, start: SourceLocation) -> Token:
+        """Build a string token, or an ERROR token if the literal was not closed."""
+        if text is None:
+            return Token(
+                TokenKind.ERROR,
+                "Unterminated string literal",
+                start,
+                self.current_location(),
+            )
+        return Token(kind, text, start, self.current_location())
 
     def tokenize_all(self) -> list[Token]:
         """Tokenize the entire source and return all tokens."""

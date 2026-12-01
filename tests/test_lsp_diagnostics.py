@@ -29,6 +29,18 @@ def test_parse_error_diagnostic() -> None:
     assert diag.severity == 1  # Error
 
 
+def test_unknown_character_diagnostic_range() -> None:
+    server = run_server_and_parse("fn main():\n    x := 1 $ 2\n")
+    result = server.get_result("file://dummy.aster")
+    assert result is not None
+    diags = to_lsp_diagnostics(result)
+    assert len(diags) == 1
+    diag = diags[0]
+    assert diag.message.startswith("Unexpected character '$'")
+    assert (diag.range.start.line, diag.range.start.character) == (1, 11)
+    assert (diag.range.end.line, diag.range.end.character) == (1, 12)
+
+
 # Test: valid syntax no diagnostics
 
 

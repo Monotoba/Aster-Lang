@@ -313,3 +313,33 @@ def test_real_example_sum_to() -> None:
     assert TokenKind.RETURN in kinds
     assert TokenKind.ASSIGN in kinds  # <-
     assert TokenKind.BIND in kinds  # :=
+
+
+def test_unknown_character_is_error_token() -> None:
+    """Unknown characters are reported, not silently dropped."""
+    tokens = tokenize("x := 10;\n")
+
+    error = next(t for t in tokens if t.kind == TokenKind.ERROR)
+    assert error.text == "Unexpected character ';'"
+    assert (error.start.line, error.start.column) == (1, 7)
+
+
+def test_unterminated_string_is_error_token() -> None:
+    """A string literal that reaches end of input is reported."""
+    for source in ('s := "abc\nprint(s)\n', 'f"x {y}', 'd"raw'):
+        tokens = tokenize(source)
+        errors = [t for t in tokens if t.kind == TokenKind.ERROR]
+        assert [t.text for t in errors] == ["Unterminated string literal"]
+        assert tokens[-1].kind == TokenKind.EOF
+
+
+def test_leading_byte_order_mark_is_ignored() -> None:
+    """A UTF-8 BOM at the start of a file is not an unexpected character."""
+    tokens = tokenize("\ufeffx := 1\n")
+    assert [t.kind for t in tokens] == [
+        TokenKind.IDENTIFIER,
+        TokenKind.BIND,
+        TokenKind.INTEGER,
+        TokenKind.NEWLINE,
+        TokenKind.EOF,
+    ]

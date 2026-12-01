@@ -7,7 +7,7 @@ compile, and interact via the REPL and LSP, with a full standard library and too
 
 ## Test count
 
-**1097 passing tests** covering parser, semantics, interpreter, formatter, CLI,
+**1104 passing tests** covering parser, semantics, interpreter, formatter, CLI,
 compiler, REPL, AST printer, typed HIR, experimental bytecode VM, caching layer,
 test runner, bench runner, doc generator, language server, and all native + source-based stdlib modules.
 
@@ -52,7 +52,7 @@ test runner, bench runner, doc generator, language server, and all native + sour
 - **`aster test`** — discovers `test_*.aster`, runs `fn test_*()`, reports pass/fail
 - **`aster bench`** — discovers `bench_*.aster`, runs `fn bench_*()`, reports mean/min/max
 - **`aster doc`** — extracts `##` doc comments from `pub` declarations, emits Markdown
-- **Error index** — `docs/ERROR-INDEX.md`: 55 named errors (PAR/SEM/INT/VM/MOD/LCK/CLI)
+- **Error index** — `docs/ERROR-INDEX.md`: 59 named errors (PAR/SEM/INT/VM/MOD/LCK/CLI)
 - **`aster pkg`** — package manager (`init`, `check`, `build`, `list`)
 - **Language Server (LSP)** — supports diagnostics, hover, go-to-definition, formatting, and completion
 - **VS Code Extension** — provides syntax highlighting and LSP integration for `.aster` files
