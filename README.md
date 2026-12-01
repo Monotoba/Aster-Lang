@@ -144,7 +144,7 @@ fizzbuzz through word counting and FFI math).
 ```
 src/aster_lang/         reference implementation
   stdlib/               Aster-written standard library modules
-tests/                  1097 passing unit and integration tests
+tests/                  1104 passing unit and integration tests
 docs/
   language/             language reference and standard library docs
   toolchain/            interpreter, compiler, VM, formatter, package manager design

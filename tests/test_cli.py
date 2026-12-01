@@ -86,6 +86,19 @@ def test_run_command_reports_missing_module(tmp_path: Path, capsys: CapsysFixtur
     assert "Module not found" in captured.out
 
 
+def test_run_command_rejects_unknown_character(tmp_path: Path, capsys: CapsysFixture) -> None:
+    program = tmp_path / "main.aster"
+    program.write_text(
+        "fn main():\n    x := 10;\n    print(x)\n",
+        encoding="utf-8",
+    )
+
+    assert main(["run", str(program)]) == 1
+    captured = capsys.readouterr()
+    assert "Unexpected character ';' at line 2, column 11" in captured.out
+    assert "10" not in captured.out
+
+
 def test_run_command_reports_cyclic_import(tmp_path: Path, capsys: CapsysFixture) -> None:
     (tmp_path / "a.aster").write_text("use b\nfn value() -> Int:\n    return 1\n", encoding="utf-8")
     (tmp_path / "b.aster").write_text("use a\nfn value() -> Int:\n    return 2\n", encoding="utf-8")

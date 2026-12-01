@@ -17,8 +17,8 @@ class Parser:
 
     def __init__(self, source: str) -> None:
         self.lexer = Lexer(source)
-        self.current = self.lexer.next_token()
         self.previous: Token | None = None
+        self.current = self.next_lexer_token()
 
     def snapshot(self) -> tuple[Token, Token | None, LexerState]:
         """Capture parser state for backtracking."""
@@ -40,10 +40,17 @@ class Parser:
         """Check if current token matches any of the given kinds."""
         return self.current.kind in kinds
 
+    def next_lexer_token(self) -> Token:
+        """Read the next token, raising a ParseError for invalid input."""
+        token = self.lexer.next_token()
+        if token.kind == TokenKind.ERROR:
+            raise ParseError(token.text, token)
+        return token
+
     def advance(self) -> Token:
         """Consume and return the current token."""
         self.previous = self.current
-        self.current = self.lexer.next_token()
+        self.current = self.next_lexer_token()
         return self.previous
 
     def expect(self, kind: TokenKind, message: str | None = None) -> Token:

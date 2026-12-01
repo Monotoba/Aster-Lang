@@ -48,7 +48,7 @@ Stdlib and tooling polish — path/net/http stdlib tests and bug fixes, bench ru
 - `aster test` — discovers `test_*.aster`, runs `fn test_*()`, reports pass/fail
 - `aster bench` — discovers `bench_*.aster`, runs `fn bench_*()`, reports mean/min/max timing
 - `aster doc` — extracts `##` doc comments from `pub` declarations, emits Markdown
-- error index — `docs/ERROR-INDEX.md`: 55 named errors (PAR/SEM/INT/VM/MOD/LCK/CLI)
+- error index — `docs/ERROR-INDEX.md`: 59 named errors (PAR/SEM/INT/VM/MOD/LCK/CLI)
 - `aster pkg` — package manager: `init`, `check`, `build`, `list`; semver-aware manifest
 - native stdlib: `math`, `str`, `std`, `list`, `io`, `random`, `time`, `linalg`, `socket`
 - source-based stdlib: `net` (TCP client/server), `http` (HTTP/1.1 client/server), `path` (path manipulation)
